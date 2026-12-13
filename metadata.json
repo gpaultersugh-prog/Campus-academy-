@@ -1,0 +1,6 @@
+{
+  "name": "Campus Academy",
+  "description": "Student learning portal for JAMB prep, secondary school lessons, university courses, engineering tutorials, past questions, and premium courses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

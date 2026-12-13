@@ -1,0 +1,267 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTrack(track) {
+      return track is string && track.size() >= 4 && track.size() <= 16 &&
+             track in ['JAMB', 'SECONDARY', 'UNIVERSITY', 'ENGINEERING', 'PREMIUM'];
+    }
+
+    // --- Entity Validation Helpers ---
+    function isValidStudentAccount(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             isValidTrack(data.academicTrack) &&
+             data.institution is string && data.institution.size() <= 100 &&
+             data.studyGoal is string && data.studyGoal.size() <= 160 &&
+             data.registrationCompleted is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCourse(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+             data.code is string && data.code.size() >= 2 && data.code.size() <= 24 &&
+             isValidTrack(data.track) &&
+             data.instructor is string && data.instructor.size() >= 2 && data.instructor.size() <= 80 &&
+             data.summary is string && data.summary.size() >= 4 && data.summary.size() <= 400 &&
+             data.lessonCount is int && data.lessonCount >= 1 && data.lessonCount <= 200 &&
+             data.completedLessons is int && data.completedLessons >= 0 && data.completedLessons <= data.lessonCount &&
+             data.premium is bool &&
+             data.enrolled is bool &&
+             data.priceNgn is int && data.priceNgn >= 0 && data.priceNgn <= 1000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLectureNote(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 128 &&
+             data.courseTitle is string && data.courseTitle.size() >= 2 && data.courseTitle.size() <= 120 &&
+             isValidTrack(data.track) &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+             data.topic is string && data.topic.size() >= 2 && data.topic.size() <= 80 &&
+             data.content is string && data.content.size() >= 10 && data.content.size() <= 5000 &&
+             data.keyFormula is string && data.keyFormula.size() <= 300 &&
+             data.readMinutes is int && data.readMinutes >= 1 && data.readMinutes <= 180 &&
+             data.bookmarked is bool &&
+             data.completed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidExamQuestion(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidTrack(data.track) &&
+             data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 80 &&
+             data.examBody is string && data.examBody.size() >= 2 && data.examBody.size() <= 40 &&
+             data.year is int && data.year >= 1980 && data.year <= 2035 &&
+             data.prompt is string && data.prompt.size() >= 5 && data.prompt.size() <= 1000 &&
+             data.options is list && data.options.size() >= 2 && data.options.size() <= 6 &&
+             data.options[0] is string && data.options[0].size() <= 240 &&
+             data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex < data.options.size() &&
+             data.explanation is string && data.explanation.size() >= 2 && data.explanation.size() <= 1000 &&
+             data.selectedIndex is int && data.selectedIndex >= -1 && data.selectedIndex < data.options.size() &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPaymentRecord(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 128 &&
+             data.courseTitle is string && data.courseTitle.size() >= 2 && data.courseTitle.size() <= 120 &&
+             data.amountNgn is int && data.amountNgn >= 100 && data.amountNgn <= 1000000 &&
+             data.paymentMethod is string && data.paymentMethod.size() >= 4 && data.paymentMethod.size() <= 20 &&
+             data.paymentMethod in ['CARD', 'BANK_TRANSFER', 'USSD'] &&
+             data.referenceCode is string && data.referenceCode.size() >= 4 && data.referenceCode.size() <= 64 &&
+             data.status is string && data.status.size() >= 4 && data.status.size() <= 16 &&
+             data.status in ['PAID', 'PENDING'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidQuizAttempt(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidTrack(data.track) &&
+             data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 80 &&
+             data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 200 &&
+             data.score is int && data.score >= 0 && data.score <= data.totalQuestions &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 14400 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- Collection Rules ---
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'email', 'academicTrack', 'institution', 'studyGoal', 'registrationCompleted', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'email', 'academicTrack', 'institution', 'studyGoal', 'registrationCompleted', 'createdAt', 'updatedAt']) &&
+                       isValidStudentAccount(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidStudentAccount(incoming()) &&
+                       isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Update student registration profile
+                         incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'academicTrack', 'institution', 'studyGoal', 'registrationCompleted', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /courses/{courseId} {
+        allow get: if isOwner(userId) && isValidId(courseId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(courseId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'title', 'code', 'track', 'instructor', 'summary', 'lessonCount', 'completedLessons', 'premium', 'enrolled', 'priceNgn', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'code', 'track', 'instructor', 'summary', 'lessonCount', 'completedLessons', 'premium', 'enrolled', 'priceNgn', 'createdAt', 'updatedAt']) &&
+                         isValidCourse(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidCourse(incoming()) &&
+                         isOwner(userId) &&
+                         isValidId(courseId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Enroll or update course progress
+                           incoming().diff(existing()).affectedKeys().hasOnly(['enrolled', 'completedLessons', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(courseId);
+      }
+
+      match /lecture_notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'courseId', 'courseTitle', 'track', 'title', 'topic', 'content', 'keyFormula', 'readMinutes', 'bookmarked', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'courseId', 'courseTitle', 'track', 'title', 'topic', 'content', 'keyFormula', 'readMinutes', 'bookmarked', 'completed', 'createdAt', 'updatedAt']) &&
+                         isValidLectureNote(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidLectureNote(incoming()) &&
+                         isOwner(userId) &&
+                         isValidId(noteId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Toggle bookmark or completion
+                           incoming().diff(existing()).affectedKeys().hasOnly(['bookmarked', 'completed', 'updatedAt']) ||
+                           // Action: Edit lecture note content
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'topic', 'content', 'keyFormula', 'readMinutes', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      match /exam_questions/{questionId} {
+        allow get: if isOwner(userId) && isValidId(questionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(questionId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'track', 'subject', 'examBody', 'year', 'prompt', 'options', 'correctIndex', 'explanation', 'selectedIndex', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'track', 'subject', 'examBody', 'year', 'prompt', 'options', 'correctIndex', 'explanation', 'selectedIndex', 'createdAt', 'updatedAt']) &&
+                         isValidExamQuestion(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidExamQuestion(incoming()) &&
+                         isOwner(userId) &&
+                         isValidId(questionId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Record or reset student answer
+                           incoming().diff(existing()).affectedKeys().hasOnly(['selectedIndex', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(questionId);
+      }
+
+      match /payment_records/{paymentId} {
+        allow get: if isOwner(userId) && isValidId(paymentId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(paymentId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'courseId', 'courseTitle', 'amountNgn', 'paymentMethod', 'referenceCode', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'courseId', 'courseTitle', 'amountNgn', 'paymentMethod', 'referenceCode', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidPaymentRecord(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidPaymentRecord(incoming()) &&
+                         isOwner(userId) &&
+                         isValidId(paymentId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status != 'PAID' &&
+                         (
+                           // Action: Confirm pending payment
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+                         );
+
+        allow delete: if false;
+      }
+
+      match /quiz_attempts/{attemptId} {
+        allow get: if isOwner(userId) && isValidId(attemptId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(attemptId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'track', 'subject', 'score', 'totalQuestions', 'durationSeconds', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'track', 'subject', 'score', 'totalQuestions', 'durationSeconds', 'createdAt', 'updatedAt']) &&
+                         isValidQuizAttempt(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(attemptId);
+      }
+    }
+  }
+}

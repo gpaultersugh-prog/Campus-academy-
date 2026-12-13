@@ -1,0 +1,190 @@
+{
+  "entities": {
+    "StudentAccount": {
+      "title": "StudentAccount",
+      "description": "Registered student profile and academic track preferences in Campus Academy.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the student."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Student full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "Student email address."
+        },
+        "academicTrack": {
+          "type": "string",
+          "enum": ["JAMB", "SECONDARY", "UNIVERSITY", "ENGINEERING", "PREMIUM"],
+          "description": "Primary academic track selected by the student."
+        },
+        "institution": {
+          "type": "string",
+          "description": "Current school, university, or target exam center."
+        },
+        "studyGoal": {
+          "type": "string",
+          "description": "Personal study goal or target score."
+        },
+        "registrationCompleted": {
+          "type": "boolean",
+          "description": "Whether onboarding registration details were submitted."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "fullName", "email", "academicTrack", "institution", "studyGoal", "registrationCompleted", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Course information across JAMB, Secondary School, University, Engineering, and Premium tracks.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "code": { "type": "string" },
+        "track": {
+          "type": "string",
+          "enum": ["JAMB", "SECONDARY", "UNIVERSITY", "ENGINEERING", "PREMIUM"]
+        },
+        "instructor": { "type": "string" },
+        "summary": { "type": "string" },
+        "lessonCount": { "type": "integer" },
+        "completedLessons": { "type": "integer" },
+        "premium": { "type": "boolean" },
+        "enrolled": { "type": "boolean" },
+        "priceNgn": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "code", "track", "instructor", "summary", "lessonCount", "completedLessons", "premium", "enrolled", "priceNgn", "createdAt", "updatedAt"]
+    },
+    "LectureNote": {
+      "title": "LectureNote",
+      "description": "Lecture notes and engineering/subject study guides.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "track": {
+          "type": "string",
+          "enum": ["JAMB", "SECONDARY", "UNIVERSITY", "ENGINEERING", "PREMIUM"]
+        },
+        "title": { "type": "string" },
+        "topic": { "type": "string" },
+        "content": { "type": "string" },
+        "keyFormula": { "type": "string" },
+        "readMinutes": { "type": "integer" },
+        "bookmarked": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "courseTitle", "track", "title", "topic", "content", "keyFormula", "readMinutes", "bookmarked", "completed", "createdAt", "updatedAt"]
+    },
+    "ExamQuestion": {
+      "title": "ExamQuestion",
+      "description": "Past examination questions and student practice attempts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "track": {
+          "type": "string",
+          "enum": ["JAMB", "SECONDARY", "UNIVERSITY", "ENGINEERING", "PREMIUM"]
+        },
+        "subject": { "type": "string" },
+        "examBody": { "type": "string" },
+        "year": { "type": "integer" },
+        "prompt": { "type": "string" },
+        "options": { "type": "array" },
+        "correctIndex": { "type": "integer" },
+        "explanation": { "type": "string" },
+        "selectedIndex": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "track", "subject", "examBody", "year", "prompt", "options", "correctIndex", "explanation", "selectedIndex", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Payment records for premium courses.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "amountNgn": { "type": "integer" },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["CARD", "BANK_TRANSFER", "USSD"]
+        },
+        "referenceCode": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["PAID", "PENDING"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "courseTitle", "amountNgn", "paymentMethod", "referenceCode", "status", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Completed past questions practice session scores.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "track": {
+          "type": "string",
+          "enum": ["JAMB", "SECONDARY", "UNIVERSITY", "ENGINEERING", "PREMIUM"]
+        },
+        "subject": { "type": "string" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "track", "subject", "score", "totalQuestions", "durationSeconds", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StudentAccount" },
+      "description": "Student account profiles isolated by authenticated user ID."
+    },
+    "/users/{userId}/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Course information and student enrollment progress."
+    },
+    "/users/{userId}/lecture_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/LectureNote" },
+      "description": "Lecture notes and study guides for each student."
+    },
+    "/users/{userId}/exam_questions/{questionId}": {
+      "schema": { "$ref": "#/entities/ExamQuestion" },
+      "description": "Examination and past questions with student practice state."
+    },
+    "/users/{userId}/payment_records/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Premium course payment records isolated per student."
+    },
+    "/users/{userId}/quiz_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Recorded exam practice scores and study durations."
+    }
+  }
+}

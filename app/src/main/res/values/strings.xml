@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Campus Academy</string>
+    <string name="welcome_headline">Master Every Exam &amp; Course</string>
+    <string name="welcome_subtitle">JAMB UTME prep, secondary school lessons, university lectures, engineering tutorials, and past questions in one cloud-synced study hub.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="student_login_title">Student Login</string>
+    <string name="student_registration_title">Student Registration</string>
+    <string name="complete_registration">Complete Registration</string>
+    <string name="sign_out">Sign Out</string>
+</resources>
